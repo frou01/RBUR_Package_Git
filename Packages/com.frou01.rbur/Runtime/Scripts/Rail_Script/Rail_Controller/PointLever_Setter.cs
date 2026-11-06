@@ -132,6 +132,14 @@ namespace frou01.RigidBodyTrain
         {
             return new Rail_Script[] { to1, to2 };
         }
+        public override Rail_Script[] getFroms()
+        {
+            return new Rail_Script[] { from1, from2 };
+        }
+        public override bool[] getFromsEdge()
+        {
+            return new bool[] { changeType1, changeType2 };
+        }
         public override int get_current_To_Index()
         {
             return inprgrs? -1 : (state ? 1 : 0);
