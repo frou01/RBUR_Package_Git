@@ -69,9 +69,9 @@ namespace frou01.RigidBodyTrain
                     brakeTorque_interpolation = (treadSpeed - RBTorqueBrakeStartSpeed) / brakeTorque_transitionRange;
 
                     MortorBrakeTorque = Mathf.Lerp(0 , BrakeForce[0] - RBTorqueBrakePressShoeForce, brakeTorque_interpolation);
-                    ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / brakeFriction * wheelRadius;
+                    ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / brakeFriction;
 
-                    brake.AddForce(-tempForceVector * ShoeBrakeTorque / brakeFriction * wheelRadius, ForceMode.Force);
+                    brake.AddForce(-tempForceVector * ShoeBrakeTorque, ForceMode.Force);
                     wheel.AddRelativeTorque(-MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
                     wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - ShoeBrakeTorque));
 
@@ -81,7 +81,7 @@ namespace frou01.RigidBodyTrain
                     brakeTorque_interpolation = (-treadSpeed - RBTorqueBrakeStartSpeed) / brakeTorque_transitionRange;
 
                     MortorBrakeTorque = Mathf.Lerp(0, BrakeForce[0] - RBTorqueBrakePressShoeForce, brakeTorque_interpolation);
-                    ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / brakeFriction * wheelRadius;
+                    ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / brakeFriction;
 
                     brake.AddForce(-tempForceVector * ShoeBrakeTorque , ForceMode.Force);
                     wheel.AddRelativeTorque(MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
@@ -89,14 +89,14 @@ namespace frou01.RigidBodyTrain
                 }
                 else
                 {
-                    brake.AddForce(-tempForceVector * BrakeForce[0] / brakeFriction * wheelRadius, ForceMode.Force);
-                    wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / brakeFriction * wheelRadius));
+                    brake.AddForce(-tempForceVector * BrakeForce[0] / brakeFriction, ForceMode.Force);
+                    wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / brakeFriction));
                 }
             }
             else
             {
-                brake.AddForce(-tempForceVector * BrakeForce[0] / brakeFriction * wheelRadius, ForceMode.Force);
-                wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / brakeFriction * wheelRadius));
+                brake.AddForce(-tempForceVector * BrakeForce[0] / brakeFriction, ForceMode.Force);
+                wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / brakeFriction));
             }
             if (MortorForce[0] != 0) wheel.AddRelativeTorque(MortorForce[0] * wheelRadius, 0, 0, ForceMode.Force);
 
