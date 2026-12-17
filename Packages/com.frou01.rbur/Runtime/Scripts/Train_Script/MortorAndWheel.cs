@@ -20,6 +20,7 @@ namespace frou01.RigidBodyTrain
         private Transform trainTransform;
         [SerializeField] Rigidbody wheel;
         PhysicMaterial wheelMaterial;
+        float wheelFriction;
         [SerializeField] Rigidbody brake;
         [SerializeField] float[] WheelPressure = new float[1];
         [SerializeField] float RBTorqueBrakeStartSpeed = 5;
@@ -41,6 +42,8 @@ namespace frou01.RigidBodyTrain
             wheelMaterial = wheelCollider.material;
             trainTransform = rb.transform;
             brakeFriction = brake.GetComponent<CapsuleCollider>().material.dynamicFriction;
+            wheelFriction = wheelMaterial.dynamicFriction;
+            actualBrakeFriction = Mathf.Min(brakeFriction, wheelFriction);
             brake.isKinematic = false;
 
             WheelTransform = wheel.transform;
@@ -57,56 +60,45 @@ namespace frou01.RigidBodyTrain
         float brakeTorque_interpolation;
         float MortorBrakeTorque;
         float ShoeBrakeTorque;
+        float actualBrakeFriction = 1;
         private void FixedUpdate()
         {
-            treadSpeed = WheelTreadSpeed[index] = trainTransform.InverseTransformVector(wheel.angularVelocity).x * wheelRadius;
-
-            tempForceVector = trainTransform.up;
-            if(BrakeForce[0] > RBTorqueBrakePressShoeForce)
-            {
-                if (treadSpeed > RBTorqueBrakeStartSpeed)
-                {
-                    brakeTorque_interpolation = (treadSpeed - RBTorqueBrakeStartSpeed) / brakeTorque_transitionRange;
-
-                    MortorBrakeTorque = Mathf.Lerp(0 , BrakeForce[0] - RBTorqueBrakePressShoeForce, brakeTorque_interpolation);
-                    ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / brakeFriction;
-
-                    brake.AddForce(-tempForceVector * ShoeBrakeTorque, ForceMode.Force);
-                    wheel.AddRelativeTorque(-MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
-                    wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - ShoeBrakeTorque));
-
-                }
-                else if (treadSpeed < -RBTorqueBrakeStartSpeed)
-                {
-                    brakeTorque_interpolation = (-treadSpeed - RBTorqueBrakeStartSpeed) / brakeTorque_transitionRange;
-
-                    MortorBrakeTorque = Mathf.Lerp(0, BrakeForce[0] - RBTorqueBrakePressShoeForce, brakeTorque_interpolation);
-                    ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / brakeFriction;
-
-                    brake.AddForce(-tempForceVector * ShoeBrakeTorque , ForceMode.Force);
-                    wheel.AddRelativeTorque(MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
-                    wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - ShoeBrakeTorque));
-                }
-                else
-                {
-                    brake.AddForce(-tempForceVector * BrakeForce[0] / brakeFriction, ForceMode.Force);
-                    wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / brakeFriction));
-                }
-            }
-            else
-            {
-                brake.AddForce(-tempForceVector * BrakeForce[0] / brakeFriction, ForceMode.Force);
-                wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / brakeFriction));
-            }
-            if (MortorForce[0] != 0) wheel.AddRelativeTorque(MortorForce[0] * wheelRadius, 0, 0, ForceMode.Force);
-
             if (overrideFriction)
             {
                 if (wheelMaterial.staticFriction != Friction[0])
                     wheelMaterial.staticFriction = Friction[0];
                 if (wheelMaterial.dynamicFriction != Friction[1])
-                    wheelMaterial.dynamicFriction = Friction[1];
+                    wheelFriction = wheelMaterial.dynamicFriction = Friction[1];
+                actualBrakeFriction = Mathf.Min(brakeFriction, wheelFriction);
             }
+            treadSpeed = WheelTreadSpeed[index] = trainTransform.InverseTransformVector(wheel.angularVelocity).x * wheelRadius;
+
+            tempForceVector = trainTransform.up;
+            if(BrakeForce[0] > RBTorqueBrakePressShoeForce && Mathf.Abs(treadSpeed) > RBTorqueBrakeStartSpeed)
+            {
+                if (treadSpeed > 0)
+                {
+                    brakeTorque_interpolation = (treadSpeed - RBTorqueBrakeStartSpeed) / brakeTorque_transitionRange;
+
+                }
+                else
+                {
+                    brakeTorque_interpolation = (-treadSpeed - RBTorqueBrakeStartSpeed) / brakeTorque_transitionRange;
+                }
+
+                MortorBrakeTorque = Mathf.Lerp(0, BrakeForce[0] - RBTorqueBrakePressShoeForce, brakeTorque_interpolation);
+                ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / actualBrakeFriction;
+
+                brake.AddForce(-tempForceVector * ShoeBrakeTorque, ForceMode.Force);
+                wheel.AddRelativeTorque(MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
+                wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - ShoeBrakeTorque));
+            }
+            else
+            {
+                brake.AddForce(-tempForceVector * BrakeForce[0] / actualBrakeFriction, ForceMode.Force);
+                wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - BrakeForce[0] / actualBrakeFriction));
+            }
+            if (MortorForce[0] != 0) wheel.AddRelativeTorque(MortorForce[0] * wheelRadius, 0, 0, ForceMode.Force);
         }
 
         private static void BrakeTorque_Interpolation()
