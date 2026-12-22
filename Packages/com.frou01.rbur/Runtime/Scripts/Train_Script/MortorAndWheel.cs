@@ -90,7 +90,7 @@ namespace frou01.RigidBodyTrain
                 ShoeBrakeTorque = (BrakeForce[0] - MortorBrakeTorque) / actualBrakeFriction;
 
                 brake.AddForce(-tempForceVector * ShoeBrakeTorque, ForceMode.Force);
-                wheel.AddRelativeTorque(MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
+                wheel.AddRelativeTorque((treadSpeed > 0 ? -1 : 1) * MortorBrakeTorque * wheelRadius, 0, 0, ForceMode.Force);
                 wheel.AddForce(-tempForceVector * Vector3.Dot(tempForceVector, Vector3.up) * (WheelPressure[0] - ShoeBrakeTorque));
             }
             else
