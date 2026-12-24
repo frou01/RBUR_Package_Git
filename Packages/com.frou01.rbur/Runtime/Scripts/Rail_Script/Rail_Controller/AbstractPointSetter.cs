@@ -46,6 +46,8 @@ namespace frou01.RigidBodyTrain
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
         public abstract void set_route_To(int routeIndex);
         public abstract Rail_Script[] getRoutes();
+        public abstract Rail_Script[] getFroms();
+        public abstract bool[] getFromsEdge();
         public abstract int get_current_To_Index();
 
         public virtual void DrawGizmo_From()
@@ -62,6 +64,14 @@ namespace frou01.RigidBodyTrain
             return;
         }
         public virtual Rail_Script[] getRoutes()
+        {
+            return null;
+        }
+        public virtual Rail_Script[] getFroms()
+        {
+            return null;
+        }
+        public virtual bool[] getFromsEdge()
         {
             return null;
         }
